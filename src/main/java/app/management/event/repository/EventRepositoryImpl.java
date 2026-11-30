@@ -34,7 +34,8 @@ public class EventRepositoryImpl implements EventRepository {
                      connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)
         ) {
 
-            setEventParameters(statement, event);
+            setEventParameters(event, statement);
+            statement.setLong(8, event.getCreatedBy());
 
             statement.executeUpdate();
 
@@ -140,13 +141,7 @@ public class EventRepositoryImpl implements EventRepository {
                 PreparedStatement statement = connection.prepareStatement(sql)
         ) {
 
-            statement.setString(1, event.getTitle());
-            statement.setString(2, event.getDescription());
-            statement.setTimestamp(3, Timestamp.valueOf(event.getStartTime()));
-            statement.setTimestamp(4, Timestamp.valueOf(event.getEndTime()));
-            statement.setString(5, event.getLocation());
-            statement.setInt(6, event.getCapacity());
-            statement.setString(7, event.getStatus().name());
+            setEventParameters(event, statement);
             statement.setLong(8, event.getId());
 
             return statement.executeUpdate() > 0;
@@ -205,6 +200,19 @@ public class EventRepositoryImpl implements EventRepository {
         return events;
     }
 
+    private void setEventParameters(Event event, PreparedStatement statement) throws SQLException {
+        statement.setString(1, event.getTitle());
+        statement.setString(2, event.getDescription());
+        statement.setTimestamp(3, Timestamp.valueOf(event.getStartTime()));
+        statement.setTimestamp(4, Timestamp.valueOf(event.getEndTime()));
+        statement.setString(5, event.getLocation());
+        statement.setInt(6, event.getCapacity());
+        statement.setString(7, event.getStatus().name());
+    }
+
+    /**
+     * Maps a database record to an Event object.
+     */
     private Event mapEvent(ResultSet result) throws SQLException {
 
         return new Event(
@@ -220,17 +228,4 @@ public class EventRepositoryImpl implements EventRepository {
         );
     }
 
-    private void setEventParameters(PreparedStatement statement, Event event) throws SQLException {
-
-        statement.setString(1, event.getTitle());
-        statement.setString(2, event.getDescription());
-        statement.setTimestamp(
-                3, Timestamp.valueOf(event.getStartTime()));
-        statement.setTimestamp(
-                4, Timestamp.valueOf(event.getEndTime()));
-        statement.setString(5, event.getLocation());
-        statement.setInt(6, event.getCapacity());
-        statement.setString(7, event.getStatus().name());
-        statement.setLong(8, event.getCreatedBy());
-    }
 }

@@ -203,6 +203,7 @@ public class ParticipantRepositoryImpl
         String name = result.getString("name");
         String email = result.getString("email");
         String phone = result.getString("phone");
+        String representativeName = result.getString("representative_name");
 
         if ("ORGANIZATION".equals(type)) {
             return new Organization(
@@ -210,7 +211,7 @@ public class ParticipantRepositoryImpl
                     name,
                     email,
                     phone,
-                    result.getString("representative_name")
+                    representativeName
             );
         }
 

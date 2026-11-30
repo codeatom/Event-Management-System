@@ -6,6 +6,7 @@ import app.management.event.exception.*;
 import app.management.event.model.*;
 
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -458,8 +459,12 @@ public class InvitationRepositoryImpl implements InvitationRepository {
      */
     private Invitation mapInvitation(ResultSet result) throws SQLException {
 
+        long id = result.getLong("id");
         long eventId = result.getLong("event_id");
         long participantId = result.getLong("participant_id");
+
+        String status = result.getString("status");
+        LocalDateTime invitedAt = result.getTimestamp("invited_at").toLocalDateTime();
 
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new DatabaseException("Event not found."));
@@ -468,11 +473,11 @@ public class InvitationRepositoryImpl implements InvitationRepository {
                 .orElseThrow(() -> new DatabaseException("Participant not found."));
 
         return new Invitation(
-                result.getLong("id"),
+                id,
                 event,
                 participant,
-                InvitationStatus.valueOf(result.getString("status")),
-                result.getTimestamp("invited_at").toLocalDateTime()
+                InvitationStatus.valueOf(status),
+                invitedAt
         );
     }
 }

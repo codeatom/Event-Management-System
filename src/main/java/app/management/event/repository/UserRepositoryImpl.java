@@ -209,24 +209,6 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     /**
-     * Maps a database record to a User object.
-     */
-    private User mapUser(ResultSet result) throws SQLException {
-
-        long participantId = result.getLong("participant_id");
-
-        Long linkedParticipantId = result.wasNull() ? null : participantId;
-
-        return new User(
-                result.getLong("id"),
-                result.getString("username"),
-                result.getString("password_hash"),
-                UserRole.valueOf(result.getString("role")),
-                linkedParticipantId
-        );
-    }
-
-    /**
      * Executes a query that retrieves multiple users.
      */
     private List<User> executeUserQuery(String sql) {
@@ -260,5 +242,27 @@ public class UserRepositoryImpl implements UserRepository {
         }
 
         return users;
+    }
+
+    /**
+     * Maps a database record to a User object.
+     */
+    private User mapUser(ResultSet result) throws SQLException {
+
+        long id = result.getLong("id");
+        String username = result.getString("username");
+        String passwordHash = result.getString("password_hash");
+        UserRole role = UserRole.valueOf(result.getString("role"));
+
+        long participantId = result.getLong("participant_id");
+        Long linkedParticipantId = result.wasNull() ? null : participantId;
+
+        return new User(
+                id,
+                username,
+                passwordHash,
+                role,
+                linkedParticipantId
+        );
     }
 }
