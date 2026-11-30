@@ -3,6 +3,7 @@ package app.management.event.ui;
 import app.management.event.exception.ExceptionHandler;
 import app.management.event.model.Event;
 import app.management.event.model.EventStatus;
+import app.management.event.service.AuthenticationService;
 import app.management.event.service.EventService;
 import app.management.event.util.DateTimeUtil;
 
@@ -12,13 +13,17 @@ public class EventMenu {
 
     private final Scanner scanner;
     private final EventService eventService;
+    private final AuthenticationService authenticationService;
 
-    public EventMenu(Scanner scanner, EventService eventService) {
+    public EventMenu(Scanner scanner, EventService eventService, AuthenticationService authenticationService) {
         this.scanner = scanner;
         this.eventService = eventService;
+        this.authenticationService = authenticationService;
     }
 
     public void showAdminMenu() {
+
+        authenticationService.requireAdmin();
 
         boolean running = true;
 

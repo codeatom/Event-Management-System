@@ -35,6 +35,8 @@ public class ParticipantMenu {
 
     public void showAdminMenu() {
 
+        authenticationService.requireAdmin();
+
         boolean running = true;
 
         while (running) {

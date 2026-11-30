@@ -2,6 +2,7 @@ package app.management.event.ui;
 
 import app.management.event.exception.ExceptionHandler;
 import app.management.event.model.InvitationStatus;
+import app.management.event.service.AuthenticationService;
 import app.management.event.service.InvitationService;
 
 import java.util.Scanner;
@@ -10,16 +11,20 @@ public class InvitationMenu {
 
     private final Scanner scanner;
     private final InvitationService invitationService;
+    private final AuthenticationService authenticationService;
 
     public InvitationMenu(
             Scanner scanner,
-            InvitationService invitationService) {
+            InvitationService invitationService, AuthenticationService authenticationService) {
 
         this.scanner = scanner;
         this.invitationService = invitationService;
+        this.authenticationService = authenticationService;
     }
 
     public void showAdminMenu() {
+
+        authenticationService.requireAdmin();
 
         boolean running = true;
 
