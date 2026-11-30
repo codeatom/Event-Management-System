@@ -24,7 +24,8 @@ public class ParticipantMenu {
             Scanner scanner,
             AuthenticationService authenticationService,
             EventService eventService,
-            InvitationService invitationService, ParticipantService participantService) {
+            InvitationService invitationService,
+            ParticipantService participantService) {
 
         this.scanner = scanner;
         this.authenticationService = authenticationService;
