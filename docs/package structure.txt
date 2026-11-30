@@ -1,0 +1,24 @@
+app.management.event
+│
+├── model
+│   ├── User.java
+│   ├── UserRole.java
+│   ├── Participant.java
+│   ├── Individual.java
+│   ├── Organization.java
+│   ├── Event.java
+│   ├── EventStatus.java
+│   ├── Invitation.java
+│   └── InvitationStatus.java
+│
+├── repository
+│
+├── service
+│
+├── database
+│
+├── exception
+│
+├── ui
+│
+└── util
