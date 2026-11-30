@@ -1,10 +1,14 @@
 package app.management.event.ui;
 
 import app.management.event.exception.ExceptionHandler;
+import app.management.event.model.Individual;
+import app.management.event.model.Organization;
+import app.management.event.model.Participant;
 import app.management.event.model.User;
 import app.management.event.service.AuthenticationService;
 import app.management.event.service.EventService;
 import app.management.event.service.InvitationService;
+import app.management.event.service.ParticipantService;
 
 import java.util.Scanner;
 
@@ -14,17 +18,68 @@ public class ParticipantMenu {
     private final AuthenticationService authenticationService;
     private final EventService eventService;
     private final InvitationService invitationService;
+    private final ParticipantService participantService;
 
     public ParticipantMenu(
             Scanner scanner,
             AuthenticationService authenticationService,
             EventService eventService,
-            InvitationService invitationService) {
+            InvitationService invitationService, ParticipantService participantService) {
 
         this.scanner = scanner;
         this.authenticationService = authenticationService;
         this.eventService = eventService;
         this.invitationService = invitationService;
+        this.participantService = participantService;
+    }
+
+    public void showAdminMenu() {
+
+        boolean running = true;
+
+        while (running) {
+
+            System.out.println("\n================================");
+            System.out.println("     PARTICIPANT MANAGEMENT");
+            System.out.println("================================");
+            System.out.println("1. Register individual");
+            System.out.println("2. Register organization");
+            System.out.println("3. View all participants");
+            System.out.println("4. Find participant by ID");
+            System.out.println("5. Update participant");
+            System.out.println("6. Delete participant");
+            System.out.println("7. Back");
+            System.out.println("================================");
+
+            System.out.print("Choose an option: ");
+
+            String choice = scanner.nextLine().trim();
+
+            try {
+
+                switch (choice) {
+
+                    case "1" -> registerIndividual();
+
+                    case "2" -> registerOrganization();
+
+                    case "3" -> viewAllParticipants();
+
+                    case "4" -> findParticipant();
+
+                    case "5" -> updateParticipant();
+
+                    case "6" -> deleteParticipant();
+
+                    case "7" -> running = false;
+
+                    default -> System.out.println("Invalid option.");
+                }
+
+            } catch (Exception e) {
+                ExceptionHandler.handle(e);
+            }
+        }
     }
 
     public void show() {
@@ -125,5 +180,246 @@ public class ParticipantMenu {
         }
 
         System.out.println("Invitation response processed.");
+    }
+
+    private void registerIndividual() {
+
+        authenticationService.requireAdmin();
+
+        System.out.println("\n====== REGISTER INDIVIDUAL ======");
+
+        System.out.print("Full name: ");
+        String name = scanner.nextLine().trim();
+
+        System.out.print("Email: ");
+        String email = scanner.nextLine().trim();
+
+        System.out.print("Phone: ");
+        String phone = scanner.nextLine().trim();
+
+        Participant participant = new Individual(
+                0,
+                name,
+                email,
+                phone
+        );
+
+        Participant registered = participantService.registerParticipant(participant);
+
+        System.out.println("\nIndividual registered successfully.");
+        System.out.println("Participant ID: " + registered.getId());
+    }
+
+    private void registerOrganization() {
+
+        authenticationService.requireAdmin();
+
+        System.out.println("\n====== REGISTER ORGANIZATION ======");
+
+        System.out.print("Organization name: ");
+        String name = scanner.nextLine().trim();
+
+        System.out.print("Representative name: ");
+        String representativeName = scanner.nextLine().trim();
+
+        System.out.print("Organization email: ");
+        String email = scanner.nextLine().trim();
+
+        System.out.print("Organization phone: ");
+        String phone = scanner.nextLine().trim();
+
+        Participant participant = new Organization(
+                0,
+                name,
+                email,
+                phone,
+                representativeName
+        );
+
+        Participant registered =
+                participantService.registerParticipant(participant);
+
+        System.out.println("\nOrganization registered successfully.");
+        System.out.println("Participant ID: " + registered.getId());
+    }
+
+    private void viewAllParticipants() {
+
+        authenticationService.requireAdmin();
+
+        System.out.println("\n====== REGISTERED PARTICIPANTS ======");
+
+        var participants = participantService.findAll();
+
+        if (participants.isEmpty()) {
+            System.out.println("No participants registered.");
+            return;
+        }
+
+        participants.stream()
+                .sorted(java.util.Comparator.comparingLong(Participant::getId))
+                .forEach(participant -> {
+                    System.out.println("--------------------------------");
+                    System.out.println("Participant ID: " + participant.getId());
+                    System.out.println(participant.getDescription());
+                });
+
+        System.out.println("--------------------------------");
+        System.out.println("Total participants: " + participants.size());
+    }
+
+    private void findParticipant() {
+
+        authenticationService.requireAdmin();
+
+        System.out.println("\n====== FIND PARTICIPANT ======");
+
+        System.out.print("Enter participant ID: ");
+
+        long id = readParticipantId();
+
+        Participant participant = participantService.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Participant with ID " + id + " not found."
+                        )
+                );
+
+        System.out.println("\nParticipant found:");
+        System.out.println("Participant ID: " + participant.getId());
+        System.out.println(participant.getDescription());
+    }
+
+    /**
+     *
+     * Participant type cannot be changed during an update.
+     */
+    private void updateParticipant() {
+
+        authenticationService.requireAdmin();
+
+        System.out.println("\n====== UPDATE PARTICIPANT ======");
+
+        System.out.print("Enter participant ID: ");
+
+        long id = readParticipantId();
+
+        Participant existing = participantService.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Participant with ID " + id + " not found."
+                        )
+                );
+
+        System.out.println("\nCurrent participant details:");
+        System.out.println(existing.getDescription());
+
+        System.out.println("\nEnter the new details.");
+
+        System.out.print("Name: ");
+        String name = scanner.nextLine().trim();
+
+        System.out.print("Email: ");
+        String email = scanner.nextLine().trim();
+
+        System.out.print("Phone: ");
+        String phone = scanner.nextLine().trim();
+
+        Participant updated;
+
+        if (existing instanceof Organization organization) {
+
+            System.out.print("Representative name: ");
+            String representativeName = scanner.nextLine().trim();
+
+            updated = new Organization(
+                    id,
+                    name,
+                    email,
+                    phone,
+                    representativeName
+            );
+
+        } else {
+
+            updated = new Individual(
+                    id,
+                    name,
+                    email,
+                    phone
+            );
+        }
+
+        if (participantService.updateParticipant(updated)) {
+
+            System.out.println("\nParticipant updated successfully.");
+
+        } else {
+
+            System.out.println("\nParticipant could not be updated.");
+        }
+    }
+
+    private void deleteParticipant() {
+
+        authenticationService.requireAdmin();
+
+        System.out.println("\n====== DELETE PARTICIPANT ======");
+
+        System.out.print("Enter participant ID: ");
+
+        long id = readParticipantId();
+
+        Participant participant = participantService.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Participant with ID " + id + " not found."
+                        )
+                );
+
+        System.out.println("\nParticipant details:");
+        System.out.println(participant.getDescription());
+
+        System.out.print("\nAre you sure you want to delete this participant? (Y/N): ");
+
+        String confirmation = scanner.nextLine().trim();
+
+        if (!confirmation.equalsIgnoreCase("Y")) {
+            System.out.println("Deletion cancelled.");
+            return;
+        }
+
+        if (participantService.deleteParticipant(id)) {
+
+            System.out.println("Participant deleted successfully.");
+
+        } else {
+
+            System.out.println("Participant could not be deleted.");
+        }
+    }
+
+    private long readParticipantId() {
+
+        String input = scanner.nextLine().trim();
+
+        try {
+
+            long id = Long.parseLong(input);
+
+            if (id <= 0) {
+                throw new IllegalArgumentException(
+                        "Participant ID must be greater than zero."
+                );
+            }
+
+            return id;
+
+        } catch (NumberFormatException e) {
+
+            throw new IllegalArgumentException(
+                    "Please enter a valid numeric participant ID."
+            );
+        }
     }
 }
