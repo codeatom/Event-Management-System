@@ -1,15 +1,13 @@
 package app.management.event.ui;
 
 import app.management.event.exception.ExceptionHandler;
-import app.management.event.model.Individual;
-import app.management.event.model.Organization;
-import app.management.event.model.Participant;
-import app.management.event.model.User;
+import app.management.event.model.*;
 import app.management.event.service.AuthenticationService;
 import app.management.event.service.EventService;
 import app.management.event.service.InvitationService;
 import app.management.event.service.ParticipantService;
 
+import java.util.List;
 import java.util.Scanner;
 
 public class ParticipantMenu {
@@ -135,29 +133,51 @@ public class ParticipantMenu {
 
         User user = authenticationService.getCurrentUser();
 
-        invitationService.getInvitationsForParticipant(user.getParticipantId())
-                .forEach(System.out::println);
+        List<Invitation> invitations = invitationService
+                .getInvitationsForParticipant(user.getParticipantId());
+
+        if (invitations.isEmpty()) {
+            System.out.println("\nNo invitations linked to your account were found.");
+        } else {
+            System.out.println("\nYour invitations:");
+            invitations.forEach(System.out::println);
+        }
     }
 
     private void showMyParticipations() {
 
         User user = authenticationService.getCurrentUser();
 
-        invitationService
+        List<Invitation> acceptedInvitations = invitationService
                 .getInvitationsForParticipant(user.getParticipantId())
                 .stream()
                 .filter(i -> i.getStatus().name().equals("ACCEPTED"))
-                .forEach(System.out::println);
+                .toList();
+
+        if (acceptedInvitations.isEmpty()) {
+            System.out.println("\nNo events you participated in were found.");
+        } else {
+            System.out.println("\nYour participations:");
+            acceptedInvitations.forEach(System.out::println);
+        }
     }
 
     private void showMyCancelledEvents() {
 
         User user = authenticationService.getCurrentUser();
 
-        invitationService.getInvitationsForParticipant(user.getParticipantId())
+        List<Invitation> cancelledInvitations = invitationService
+                .getInvitationsForParticipant(user.getParticipantId())
                 .stream()
-                .filter(i -> i.getEvent().getStatus().name().equals("CANCELLED"))
-                .forEach(System.out::println);
+                .filter(i -> i.getEvent().getStatus() == EventStatus.CANCELLED)
+                .toList();
+
+        if (cancelledInvitations.isEmpty()) {
+            System.out.println("\nNo cancelled events linked to your account were found..");
+        } else {
+            System.out.println("\nYour cancelled events:");
+            cancelledInvitations.forEach(System.out::println);
+        }
     }
 
     private void respondToInvitation() {
