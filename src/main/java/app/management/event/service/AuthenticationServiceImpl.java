@@ -101,4 +101,33 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         return userRepository.create(admin);
     }
+
+    @Override
+    public User createParticipantAccount(
+            String username, String password, long participantId) {
+
+        InputValidator.requireText(username, "Username");
+
+        if (password == null || password.length() < 8) {
+            throw new IllegalArgumentException(
+                    "Password must contain at least 8 characters."
+            );
+        }
+
+        if (userRepository.existsByUsername(username)) {
+            throw new IllegalArgumentException(
+                    "Username is already registered."
+            );
+        }
+
+        User participant = new User(
+                0,
+                username,
+                PasswordUtil.hashPassword(password),
+                UserRole.PARTICIPANT,
+                participantId
+        );
+
+        return userRepository.create(participant);
+    }
 }

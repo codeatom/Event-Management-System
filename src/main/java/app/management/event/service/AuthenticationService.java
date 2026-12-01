@@ -17,4 +17,6 @@ public interface AuthenticationService {
     void requireSuperAdmin();
 
     User createAdmin(String username, String password);
+
+    User createParticipantAccount(String username, String password, long participantId);
 }
