@@ -7,7 +7,6 @@ import app.management.event.ui.*;
 
 import java.util.Scanner;
 
-
 public class Main {
 
     public static void main(String[] args) {
@@ -17,120 +16,97 @@ public class Main {
             // Initialize the database.
             DatabaseInitializer.initialize();
 
-
             // Create one shared Scanner.
-            Scanner scanner =
-                    new Scanner(System.in);
-
+            Scanner scanner = new Scanner(System.in);
 
             // Create repositories.
-            UserRepository userRepository =
-                    new UserRepositoryImpl();
+            UserRepository userRepository = new UserRepositoryImpl();
 
-            EventRepository eventRepository =
-                    new EventRepositoryImpl();
+            EventRepository eventRepository = new EventRepositoryImpl();
 
-            ParticipantRepository participantRepository =
-                    new ParticipantRepositoryImpl();
+            ParticipantRepository participantRepository = new ParticipantRepositoryImpl();
 
-            InvitationRepository invitationRepository =
-                    new InvitationRepositoryImpl(
-                            eventRepository,
-                            participantRepository
-                    );
-
+            InvitationRepository invitationRepository = new InvitationRepositoryImpl(
+                    eventRepository,
+                    participantRepository
+            );
 
             // Create authentication service.
-            AuthenticationService authenticationService =
-                    new AuthenticationServiceImpl(
-                            userRepository
-                    );
-
+            AuthenticationService authenticationService = new AuthenticationServiceImpl(
+                    userRepository
+            );
 
             // Create application controller.
-            ApplicationController applicationController =
-                    new ApplicationController(
-                            authenticationService
-                    );
-
+            ApplicationController applicationController = new ApplicationController(
+                    authenticationService
+            );
 
             // Create other services.
-            ParticipantService participantService =
-                    new ParticipantServiceImpl(
-                            participantRepository
-                    );
+            ParticipantService participantService = new ParticipantServiceImpl(
+                    participantRepository
+            );
 
-            EventService eventService =
-                    new EventServiceImpl(
-                            eventRepository,
-                            invitationRepository,
-                            authenticationService
-                    );
+            EventService eventService = new EventServiceImpl(
+                    eventRepository,
+                    invitationRepository,
+                    authenticationService
+            );
 
-            InvitationService invitationService =
-                    new InvitationServiceImpl(
-                            invitationRepository,
-                            eventRepository,
-                            participantRepository,
-                            authenticationService
-                    );
-
+            InvitationService invitationService = new InvitationServiceImpl(
+                    invitationRepository,
+                    eventRepository,
+                    participantRepository,
+                    authenticationService
+            );
 
             // Create menus.
-            EventMenu eventMenu =
-                    new EventMenu(
-                            scanner,
-                            eventService,
-                            authenticationService
-                    );
+            EventMenu eventMenu = new EventMenu(
+                    scanner,
+                    eventService,
+                    authenticationService
+            );
 
-            InvitationMenu invitationMenu =
-                    new InvitationMenu(
-                            scanner,
-                            invitationService,
-                            authenticationService
-                    );
+            InvitationMenu invitationMenu = new InvitationMenu(
+                    scanner,
+                    invitationService,
+                    authenticationService
+            );
 
-            ParticipantMenu participantMenu =
-                    new ParticipantMenu(
-                            scanner,
-                            authenticationService,
-                            eventService,
-                            invitationService,
-                            participantService
-                    );
+            ParticipantMenu participantMenu = new ParticipantMenu(
+                    scanner,
+                    authenticationService,
+                    eventService,
+                    invitationService,
+                    participantService
+            );
 
-            AdminMenu adminMenu =
-                    new AdminMenu(
-                            scanner,
-                            authenticationService,
-                            eventMenu,
-                            invitationMenu,
-                            applicationController,
-                            participantMenu
-                    );
+            AdminMenu adminMenu = new AdminMenu(
+                    scanner,
+                    authenticationService,
+                    eventMenu,
+                    invitationMenu,
+                    applicationController,
+                    participantMenu
+            );
 
-            SuperAdminMenu superAdminMenu =
-                    new SuperAdminMenu(
-                            scanner,
-                            authenticationService,
-                            adminMenu,
-                            applicationController
-                    );
-
+            SuperAdminMenu superAdminMenu = new SuperAdminMenu(
+                    scanner,
+                    authenticationService,
+                    adminMenu,
+                    applicationController
+            );
 
             // Create the main menu.
-            ConsoleMenu consoleMenu =
-                    new ConsoleMenu(
-                            scanner,
-                            applicationController,
-                            eventService,
-                            participantMenu,
-                            adminMenu,
-                            superAdminMenu,
-                            authenticationService
-                    );
-
+            ConsoleMenu consoleMenu = new ConsoleMenu(
+                    scanner,
+                    applicationController,
+                    eventService,
+                    participantMenu,
+                    adminMenu,
+                    superAdminMenu,
+                    authenticationService,
+                    participantService
+            );
 
             // Start the application.
             consoleMenu.start();
